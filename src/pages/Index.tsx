@@ -1,5 +1,5 @@
-
 import React, { useState } from 'react';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import { AudioUpload } from '@/components/AudioUpload';
 import { TranscriptionDisplay } from '@/components/TranscriptionDisplay';
 import { ContentAnalysis } from '@/components/ContentAnalysis';
@@ -23,24 +23,39 @@ const Index = () => {
   };
 
   const processAudioWithGemini = async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
+    const API_KEY = "AIzaSyA3SiUwth9IvABQfnOYg0o3aF9hUlGv2Nc";
+    const genAI = new GoogleGenerativeAI(API_KEY);
     
     try {
-      const response = await fetch('/api/gemini-transcription', {
-        method: 'POST',
-        body: formData,
-      });
+      // Convert file to base64
+      const bytes = await file.arrayBuffer();
+      const base64 = btoa(String.fromCharCode(...new Uint8Array(bytes)));
       
-      if (!response.ok) {
-        throw new Error('Failed to process audio');
-      }
+      const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
       
-      const result = await response.json();
-      return result;
+      const result = await model.generateContent([
+        "Generate a transcript of the speech in this audio file. Only transcribe what is actually said, do not add any commentary or analysis.",
+        {
+          inlineData: {
+            data: base64,
+            mimeType: file.type
+          }
+        }
+      ]);
+      
+      const transcriptionText = result.response.text();
+      
+      return {
+        transcription: transcriptionText,
+        analysis: {
+          duration: "Unknown",
+          speakers: 1,
+          language: "English"
+        }
+      };
     } catch (error) {
       console.error('Gemini API error:', error);
-      throw error;
+      throw new Error('Failed to transcribe audio with Gemini API');
     }
   };
 
@@ -111,52 +126,33 @@ const Index = () => {
       await new Promise(resolve => setTimeout(resolve, 1000));
       setProcessingStep('Transcribing audio with Gemini API...');
       
-      // Try to process with Gemini API
-      try {
-        const result = await processAudioWithGemini(audioFile);
-        setTranscription(result.transcription);
-        
-        setProcessingStep('Analyzing content...');
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        const analysisResult = analyzeTranscription(result.transcription);
-        setAnalysis(analysisResult);
-        
-      } catch (apiError) {
-        console.error('Gemini API failed, using fallback:', apiError);
-        toast({
-          title: "API Processing Failed",
-          description: "Using local processing as fallback. For full Gemini API integration, please set up the backend endpoint.",
-          variant: "destructive",
-        });
-        
-        // Fallback: show a message about the uploaded file
-        const fallbackTranscription = `[Transcription of ${audioFile.name}]
-
-This is a placeholder transcription. To get actual transcription results, the Gemini API endpoint needs to be implemented on the backend.
-
-File details:
-- Name: ${audioFile.name}
-- Size: ${(audioFile.size / 1024 / 1024).toFixed(2)} MB
-- Type: ${audioFile.type}
-
-The uploaded audio file would be processed by Google's Gemini Audio Understanding API to generate an accurate transcription with speaker identification, topic detection, and content analysis.`;
-
-        setTranscription(fallbackTranscription);
-        setAnalysis(analyzeTranscription(fallbackTranscription));
-      }
+      console.log('Processing audio file:', audioFile.name, 'Size:', audioFile.size, 'Type:', audioFile.type);
+      
+      const result = await processAudioWithGemini(audioFile);
+      setTranscription(result.transcription);
+      
+      setProcessingStep('Analyzing content...');
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const analysisResult = analyzeTranscription(result.transcription);
+      setAnalysis(analysisResult);
       
       setProcessingStep('Complete!');
       await new Promise(resolve => setTimeout(resolve, 500));
       setIsProcessing(false);
+      
+      toast({
+        title: "Transcription Complete",
+        description: "Your audio has been successfully transcribed and analyzed.",
+      });
       
     } catch (error) {
       console.error('Processing error:', error);
       setIsProcessing(false);
       setProcessingStep('Error occurred');
       toast({
-        title: "Processing Error",
-        description: "Failed to process the audio file. Please try again.",
+        title: "Processing Error", 
+        description: error instanceof Error ? error.message : "Failed to process the audio file. Please try again.",
         variant: "destructive",
       });
     }
