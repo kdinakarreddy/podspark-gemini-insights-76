@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { AudioUpload } from '@/components/AudioUpload';
@@ -22,17 +23,34 @@ const Index = () => {
     console.log('Audio file uploaded:', file.name);
   };
 
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (reader.result) {
+          const base64 = (reader.result as string).split(',')[1]; // Remove data:audio/xxx;base64, prefix
+          resolve(base64);
+        } else {
+          reject(new Error('Failed to read file'));
+        }
+      };
+      reader.onerror = () => reject(new Error('FileReader error'));
+      reader.readAsDataURL(file);
+    });
+  };
+
   const processAudioWithGemini = async (file: File) => {
     const API_KEY = "AIzaSyA3SiUwth9IvABQfnOYg0o3aF9hUlGv2Nc";
     const genAI = new GoogleGenerativeAI(API_KEY);
     
     try {
-      // Convert file to base64
-      const bytes = await file.arrayBuffer();
-      const base64 = btoa(String.fromCharCode(...new Uint8Array(bytes)));
+      console.log('Converting file to base64...');
+      const base64 = await convertFileToBase64(file);
+      console.log('File converted, size:', base64.length);
       
       const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
       
+      console.log('Sending request to Gemini API...');
       const result = await model.generateContent([
         "Generate a transcript of the speech in this audio file. Only transcribe what is actually said, do not add any commentary or analysis.",
         {
@@ -44,6 +62,7 @@ const Index = () => {
       ]);
       
       const transcriptionText = result.response.text();
+      console.log('Transcription received:', transcriptionText.substring(0, 100) + '...');
       
       return {
         transcription: transcriptionText,
