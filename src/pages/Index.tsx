@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { AudioUpload } from '@/components/AudioUpload';
@@ -6,6 +5,7 @@ import { TranscriptionDisplay } from '@/components/TranscriptionDisplay';
 import { ContentAnalysis } from '@/components/ContentAnalysis';
 import { QAChat } from '@/components/QAChat';
 import { ProcessingStatus } from '@/components/ProcessingStatus';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
@@ -178,21 +178,26 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
       {/* Enhanced Header */}
-      <div className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50">
+      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-8">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-600 bg-clip-text text-transparent">
-                AI Podcast Transcription & Analysis
-              </h1>
-              <p className="mt-3 text-lg text-gray-600 max-w-2xl mx-auto">
-                Upload your podcast audio and get instant transcription, content analysis, and AI-powered insights
-              </p>
-              <div className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-500">
-                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                Powered by Google Gemini Audio Understanding API
+            <div className="flex justify-between items-start">
+              <div className="text-center flex-1">
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                  AI Podcast Transcription & Analysis
+                </h1>
+                <p className="mt-3 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto transition-colors duration-300">
+                  Upload your podcast audio and get instant transcription, content analysis, and AI-powered insights
+                </p>
+                <div className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-300">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  Powered by Google Gemini Audio Understanding API
+                </div>
+              </div>
+              <div className="ml-4">
+                <ThemeToggle />
               </div>
             </div>
           </div>
@@ -216,9 +221,9 @@ const Index = () => {
 
             {/* File Info Card */}
             {audioFile && !isProcessing && (
-              <div className="bg-white/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50">
-                <h3 className="font-semibold text-gray-800 mb-2">File Ready</h3>
-                <div className="text-sm text-gray-600 space-y-1">
+              <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
+                <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2 transition-colors duration-300">File Ready</h3>
+                <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1 transition-colors duration-300">
                   <p><span className="font-medium">Name:</span> {audioFile.name}</p>
                   <p><span className="font-medium">Size:</span> {(audioFile.size / 1024 / 1024).toFixed(2)} MB</p>
                   <p><span className="font-medium">Type:</span> {audioFile.type}</p>
@@ -243,14 +248,14 @@ const Index = () => {
             )}
 
             {!transcription && !isProcessing && (
-              <div className="bg-white/40 backdrop-blur-sm rounded-xl p-12 text-center border border-gray-200/50">
-                <div className="text-gray-400 mb-4">
+              <div className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm rounded-xl p-12 text-center border border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
+                <div className="text-gray-400 dark:text-gray-500 mb-4 transition-colors duration-300">
                   <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-medium text-gray-600 mb-2">Upload an audio file to get started</h3>
-                <p className="text-gray-500">Your transcription and analysis results will appear here</p>
+                <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2 transition-colors duration-300">Upload an audio file to get started</h3>
+                <p className="text-gray-500 dark:text-gray-400 transition-colors duration-300">Your transcription and analysis results will appear here</p>
               </div>
             )}
           </div>
