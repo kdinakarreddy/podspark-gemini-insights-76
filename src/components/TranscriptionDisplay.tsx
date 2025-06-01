@@ -51,36 +51,39 @@ export const TranscriptionDisplay: React.FC<TranscriptionDisplayProps> = ({
   };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.01] aurora-glow">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Transcription
+            <FileText className="h-5 w-5 text-indigo-600 dark:text-indigo-400 colorful-pulse" />
+            <span className="gradient-text">Transcription</span>
           </CardTitle>
           <div className="flex gap-2">
             <Button 
               variant="outline" 
               size="sm"
               onClick={copyToClipboard}
+              className="transition-all duration-300 hover:scale-105 hover:neon-glow"
             >
-              <Copy className="h-4 w-4 mr-1" />
+              <Copy className="h-4 w-4 mr-1 bounce-color" />
               Copy
             </Button>
             <Button 
               variant="outline" 
               size="sm"
               onClick={downloadTranscript}
+              className="transition-all duration-300 hover:scale-105 hover:neon-glow"
             >
-              <Download className="h-4 w-4 mr-1" />
+              <Download className="h-4 w-4 mr-1 float-animation" />
               Download
             </Button>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        <div className="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
-          <div className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+        <div className="bg-gray-50/80 dark:bg-gray-900/80 rounded-lg p-4 max-h-96 overflow-y-auto backdrop-blur-sm relative">
+          <div className="absolute inset-0 shimmer opacity-20 pointer-events-none"></div>
+          <div className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap relative z-10">
             {transcription}
           </div>
         </div>

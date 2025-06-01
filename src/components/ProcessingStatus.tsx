@@ -34,36 +34,39 @@ export const ProcessingStatus: React.FC<ProcessingStatusProps> = ({ step }) => {
   const isComplete = step === 'Complete!';
 
   return (
-    <Card className="bg-white/60 backdrop-blur-sm border-gray-200/50 shadow-lg">
+    <Card className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-gray-200/50 dark:border-gray-700/50 shadow-lg transition-all duration-300 hover:neon-glow">
       <CardContent className="pt-6">
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-full ${isComplete ? 'bg-green-100' : 'bg-indigo-100'}`}>
+            <div className={`p-2 rounded-full transition-all duration-500 ${isComplete ? 'bg-green-100 scale-bounce' : 'bg-indigo-100 colorful-pulse'}`}>
               <IconComponent 
-                className={`h-5 w-5 ${
+                className={`h-5 w-5 transition-all duration-500 ${
                   isComplete 
-                    ? 'text-green-600' 
-                    : 'text-indigo-600 animate-spin'
+                    ? 'text-green-600 scale-bounce' 
+                    : 'text-indigo-600 animate-spin colorful-pulse'
                 }`} 
               />
             </div>
-            <span className="text-sm font-medium text-gray-700">{step}</span>
+            <span className="text-sm font-medium text-gray-700 dark:text-gray-300 gradient-text">{step}</span>
           </div>
           
           <div className="space-y-3">
-            <Progress 
-              value={progress} 
-              className="h-3 bg-gray-200/50"
-            />
+            <div className="relative overflow-hidden rounded-full">
+              <Progress 
+                value={progress} 
+                className="h-3 bg-gray-200/50 dark:bg-gray-700/50"
+              />
+              <div className="absolute inset-0 shimmer opacity-30"></div>
+            </div>
             <div className="flex justify-between items-center text-xs">
-              <span className="text-gray-500">Processing your audio...</span>
-              <span className={`font-medium ${isComplete ? 'text-green-600' : 'text-indigo-600'}`}>
+              <span className="text-gray-500 dark:text-gray-400 float-animation">Processing your audio...</span>
+              <span className={`font-medium transition-all duration-300 ${isComplete ? 'text-green-600 scale-bounce' : 'text-indigo-600 colorful-pulse'}`}>
                 {progress}% complete
               </span>
             </div>
           </div>
 
-          {/* Processing steps indicator */}
+          {/* Processing steps indicator with animations */}
           <div className="flex justify-between mt-4">
             {['Upload', 'Transcribe', 'Analyze', 'Complete'].map((stepName, index) => {
               const stepProgress = (index + 1) * 25;
@@ -73,15 +76,17 @@ export const ProcessingStatus: React.FC<ProcessingStatusProps> = ({ step }) => {
               return (
                 <div key={stepName} className="flex flex-col items-center">
                   <div 
-                    className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                    className={`w-3 h-3 rounded-full transition-all duration-500 ${
                       isActive 
-                        ? 'bg-indigo-600 scale-110' 
+                        ? 'bg-indigo-600 scale-125 neon-glow' 
                         : isCurrent 
-                        ? 'bg-indigo-400 animate-pulse' 
-                        : 'bg-gray-300'
+                        ? 'bg-indigo-400 animate-pulse colorful-pulse scale-110' 
+                        : 'bg-gray-300 dark:bg-gray-600'
                     }`}
                   />
-                  <span className={`text-xs mt-1 ${isActive ? 'text-gray-700' : 'text-gray-400'}`}>
+                  <span className={`text-xs mt-1 transition-all duration-300 ${
+                    isActive ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-gray-400 dark:text-gray-500'
+                  } ${isCurrent ? 'bounce-color' : ''}`}>
                     {stepName}
                   </span>
                 </div>

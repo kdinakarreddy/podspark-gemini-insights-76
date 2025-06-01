@@ -178,25 +178,25 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-cyan-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-300">
-      {/* Enhanced Header */}
-      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-sm border-b border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
+    <div className="min-h-screen gradient-shift transition-all duration-300">
+      {/* Enhanced Header with Colorful Animations */}
+      <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-sm border-b border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 rainbow-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-8">
+          <div className="py-8 aurora-glow">
             <div className="flex justify-between items-start">
               <div className="text-center flex-1">
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-cyan-600 dark:from-indigo-400 dark:to-cyan-400 bg-clip-text text-transparent">
+                <h1 className="text-4xl font-bold gradient-text colorful-pulse">
                   AI Podcast Transcription & Analysis
                 </h1>
-                <p className="mt-3 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto transition-colors duration-300">
+                <p className="mt-3 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto transition-colors duration-300 float-animation">
                   Upload your podcast audio and get instant transcription, content analysis, and AI-powered insights
                 </p>
                 <div className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-300">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  Powered by Google Gemini Audio Understanding API
+                  <div className="w-2 h-2 bg-green-500 rounded-full scale-bounce"></div>
+                  <span className="shimmer">Powered by Google Gemini Audio Understanding API</span>
                 </div>
               </div>
-              <div className="ml-4">
+              <div className="ml-4 float-animation">
                 <ThemeToggle />
               </div>
             </div>
@@ -208,20 +208,24 @@ const Index = () => {
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
           {/* Left Column - Upload and Processing */}
           <div className="xl:col-span-1 space-y-6">
-            <AudioUpload 
-              onFileUpload={handleFileUpload} 
-              onStartProcessing={startProcessing}
-              hasFile={!!audioFile}
-              isProcessing={isProcessing}
-            />
+            <div className="neon-glow rounded-xl p-1">
+              <AudioUpload 
+                onFileUpload={handleFileUpload} 
+                onStartProcessing={startProcessing}
+                hasFile={!!audioFile}
+                isProcessing={isProcessing}
+              />
+            </div>
             
             {isProcessing && (
-              <ProcessingStatus step={processingStep} />
+              <div className="colorful-pulse">
+                <ProcessingStatus step={processingStep} />
+              </div>
             )}
 
-            {/* File Info Card */}
+            {/* File Info Card with Animation */}
             {audioFile && !isProcessing && (
-              <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
+              <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 hover:neon-glow bounce-color">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2 transition-colors duration-300">File Ready</h3>
                 <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1 transition-colors duration-300">
                   <p><span className="font-medium">Name:</span> {audioFile.name}</p>
@@ -236,20 +240,24 @@ const Index = () => {
           <div className="xl:col-span-3 space-y-6">
             {transcription && (
               <>
-                <TranscriptionDisplay 
-                  transcription={transcription}
-                  fileName={audioFile?.name || ''}
-                />
+                <div className="aurora-glow rounded-xl p-1">
+                  <TranscriptionDisplay 
+                    transcription={transcription}
+                    fileName={audioFile?.name || ''}
+                  />
+                </div>
                 
                 {analysis && (
-                  <ContentAnalysis analysis={analysis} />
+                  <div className="float-animation">
+                    <ContentAnalysis analysis={analysis} />
+                  </div>
                 )}
               </>
             )}
 
             {!transcription && !isProcessing && (
-              <div className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm rounded-xl p-12 text-center border border-gray-200/50 dark:border-gray-700/50 transition-colors duration-300">
-                <div className="text-gray-400 dark:text-gray-500 mb-4 transition-colors duration-300">
+              <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-12 text-center border border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 hover:aurora-glow wiggle">
+                <div className="text-gray-400 dark:text-gray-500 mb-4 transition-colors duration-300 scale-bounce">
                   <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                   </svg>
@@ -263,7 +271,7 @@ const Index = () => {
 
         {/* Q&A Chat Section */}
         {transcription && (
-          <div className="mt-8">
+          <div className="mt-8 colorful-pulse">
             <QAChat 
               transcription={transcription}
               analysis={analysis}
