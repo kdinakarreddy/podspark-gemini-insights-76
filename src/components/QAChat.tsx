@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -31,36 +30,95 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
 
   const generateResponse = (question: string): string => {
     const q = question.toLowerCase();
+    const transcriptText = transcription.toLowerCase();
     
-    if (q.includes('summary') || q.includes('summarize')) {
-      return analysis?.summary || "This podcast discusses AI in education with key insights about adaptive learning, personalized tutoring systems, and implementation challenges.";
+    // If no transcription is available
+    if (!transcription || transcription.trim().length === 0) {
+      return "I don't have any transcript content to analyze yet. Please upload and process an audio file first.";
+    }
+
+    // Summary requests
+    if (q.includes('summary') || q.includes('summarize') || q.includes('about')) {
+      if (analysis?.summary) {
+        return `Here's a summary of the podcast:\n\n${analysis.summary}`;
+      }
+      // Generate summary from transcript
+      const sentences = transcription.split(/[.!?]+/).filter(s => s.trim().length > 20);
+      const keySentences = sentences.slice(0, 3).join('. ') + '.';
+      return `Based on the transcript, here's what the podcast covers:\n\n${keySentences}`;
     }
     
-    if (q.includes('topic') || q.includes('about')) {
-      const topics = analysis?.topics?.map(t => t.name).join(', ') || 'AI in Education, Adaptive Learning, Educational Technology';
-      return `The main topics covered include: ${topics}. These represent the core themes discussed throughout the conversation.`;
+    // Topic requests
+    if (q.includes('topic') || q.includes('main theme') || q.includes('discuss')) {
+      if (analysis?.topics && analysis.topics.length > 0) {
+        const topicList = analysis.topics.map(t => `• ${t.name} (mentioned at ${t.timestamp})`).join('\n');
+        return `The main topics discussed in this podcast are:\n\n${topicList}`;
+      }
+      return "Based on the transcript, I can see various topics are discussed, but I need to analyze the content more deeply to identify specific themes.";
     }
     
-    if (q.includes('sentiment') || q.includes('tone')) {
-      return `The overall sentiment of this podcast is ${analysis?.sentiment?.overall || 'positive'}, with emotions including ${analysis?.sentiment?.emotions?.join(', ') || 'excitement and optimism'}. The discussion maintains an informative and engaging tone throughout.`;
+    // Sentiment/tone requests
+    if (q.includes('sentiment') || q.includes('tone') || q.includes('mood')) {
+      if (analysis?.sentiment) {
+        return `The overall sentiment of this podcast is ${analysis.sentiment.overall} with a confidence score of ${Math.round(analysis.sentiment.score * 100)}%. The detected emotions include: ${analysis.sentiment.emotions.join(', ')}.`;
+      }
+      return "I can analyze the sentiment, but I need more detailed analysis data to provide accurate emotional insights.";
     }
     
-    if (q.includes('insight') || q.includes('key point')) {
-      const insights = analysis?.keyInsights || [];
-      return insights.length > 0 
-        ? `Key insights from the podcast:\n${insights.map((insight, i) => `${i + 1}. ${insight}`).join('\n')}`
-        : "The key insights focus on how AI is transforming education through personalized learning and adaptive technologies.";
+    // Key insights requests
+    if (q.includes('insight') || q.includes('key point') || q.includes('important') || q.includes('takeaway')) {
+      if (analysis?.keyInsights && analysis.keyInsights.length > 0) {
+        return `Here are the key insights from the podcast:\n\n${analysis.keyInsights.map((insight, i) => `${i + 1}. ${insight}`).join('\n')}`;
+      }
+      return "The key insights would require deeper analysis of the transcript content. I can provide a summary instead if that would be helpful.";
     }
     
-    if (q.includes('speaker') || q.includes('guest')) {
-      return "The podcast features the host and Dr. Sarah Chen, a leading researcher in educational technology, discussing AI applications in education.";
+    // Speaker-related questions
+    if (q.includes('speaker') || q.includes('host') || q.includes('guest') || q.includes('who')) {
+      const speakerCount = analysis?.speakers || 1;
+      return `Based on the analysis, this podcast appears to have ${speakerCount} speaker${speakerCount > 1 ? 's' : ''}. For more specific speaker information, I would need the transcript to include speaker labels.`;
     }
     
-    if (q.includes('challenge') || q.includes('problem')) {
-      return "The main challenges discussed include data privacy concerns, addressing the digital divide, training teachers to use AI tools effectively, and ensuring that AI enhances rather than replaces human connection in education.";
+    // Duration questions
+    if (q.includes('long') || q.includes('duration') || q.includes('time')) {
+      const duration = analysis?.duration || 'unknown';
+      return `The podcast duration is approximately ${duration}.`;
     }
     
-    return "Based on the podcast content, I can help you with questions about the topics discussed, key insights, speaker opinions, or specific segments. Try asking about the main themes, challenges mentioned, or for a summary of specific parts.";
+    // Search for specific keywords in transcript
+    if (q.includes('mention') || q.includes('talk about') || q.includes('say about')) {
+      // Extract the search term
+      const searchTerms = q.split(/mention|talk about|say about/)[1]?.trim();
+      if (searchTerms && transcriptText.includes(searchTerms)) {
+        // Find sentences containing the search term
+        const sentences = transcription.split(/[.!?]+/);
+        const relevantSentences = sentences.filter(sentence => 
+          sentence.toLowerCase().includes(searchTerms)
+        ).slice(0, 2);
+        
+        if (relevantSentences.length > 0) {
+          return `Here's what was mentioned about "${searchTerms}":\n\n${relevantSentences.join('. ')}.`;
+        }
+      }
+      return `I couldn't find specific mentions of that topic in the current transcript.`;
+    }
+    
+    // General content search
+    const searchWords = q.split(' ').filter(word => word.length > 3);
+    for (const word of searchWords) {
+      if (transcriptText.includes(word)) {
+        const sentences = transcription.split(/[.!?]+/);
+        const relevantSentence = sentences.find(sentence => 
+          sentence.toLowerCase().includes(word)
+        );
+        if (relevantSentence) {
+          return `I found this relevant information: "${relevantSentence.trim()}."`;
+        }
+      }
+    }
+    
+    // Default response when no specific match is found
+    return "The information you're looking for is not available in the current podcast transcript. Try asking about the main topics, summary, or use more specific keywords from the content.";
   };
 
   const handleSendMessage = async () => {
@@ -193,8 +251,8 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
               {[
                 "Summarize the main discussion",
                 "What topics were covered?",
-                "What challenges were mentioned?",
-                "Who were the speakers?"
+                "What was the overall tone?",
+                "What are the key insights?"
               ].map((suggestion, index) => (
                 <Button
                   key={index}
