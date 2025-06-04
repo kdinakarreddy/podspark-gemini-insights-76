@@ -186,10 +186,10 @@ const Index = () => {
             <div className="flex justify-between items-start">
               <div className="text-center flex-1">
                 <h1 className="text-4xl font-bold gradient-text colorful-pulse">
-                  AI Podcast Transcription & Analysis
+                  PodIntellect - AI Podcast Analysis
                 </h1>
                 <p className="mt-3 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto transition-colors duration-300 float-animation">
-                  Upload your podcast audio and get instant transcription, content analysis, and AI-powered insights
+                  Upload your podcast audio and get instant transcription, structured analysis, and AI-powered Q&A
                 </p>
                 <div className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-300">
                   <div className="w-2 h-2 bg-green-500 rounded-full scale-bounce"></div>
@@ -249,7 +249,7 @@ const Index = () => {
                 
                 {analysis && (
                   <div className="float-animation">
-                    <ContentAnalysis analysis={analysis} />
+                    <ContentAnalysis analysis={analysis} transcription={transcription} />
                   </div>
                 )}
               </>

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -21,7 +22,7 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
     {
       id: '1',
       type: 'bot',
-      content: "Hi! I've analyzed your podcast. Ask me anything about the content, topics discussed, or get specific insights from the conversation.",
+      content: "✅ Q&A Mode: Ask me anything about this podcast! I'll answer based only on the content discussed.",
       timestamp: new Date()
     }
   ]);
@@ -34,91 +35,54 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
     
     // If no transcription is available
     if (!transcription || transcription.trim().length === 0) {
-      return "I don't have any transcript content to analyze yet. Please upload and process an audio file first.";
+      return "The information you're looking for is not mentioned in this podcast.";
     }
 
-    // Summary requests
-    if (q.includes('summary') || q.includes('summarize') || q.includes('about')) {
-      if (analysis?.summary) {
-        return `Here's a summary of the podcast:\n\n${analysis.summary}`;
-      }
-      // Generate summary from transcript
-      const sentences = transcription.split(/[.!?]+/).filter(s => s.trim().length > 20);
-      const keySentences = sentences.slice(0, 3).join('. ') + '.';
-      return `Based on the transcript, here's what the podcast covers:\n\n${keySentences}`;
+    // Summary/overview requests
+    if (q.includes('summary') || q.includes('summarize') || q.includes('about') || q.includes('discuss')) {
+      const topics = analysis?.topics?.map(t => t.name).join(', ') || 'various topics';
+      return `This podcast discusses ${topics}. The main focus is on the key insights and perspectives shared during the conversation.`;
     }
     
     // Topic requests
-    if (q.includes('topic') || q.includes('main theme') || q.includes('discuss')) {
+    if (q.includes('topic') || q.includes('main theme') || q.includes('cover')) {
       if (analysis?.topics && analysis.topics.length > 0) {
-        const topicList = analysis.topics.map(t => `• ${t.name} (mentioned at ${t.timestamp})`).join('\n');
-        return `The main topics discussed in this podcast are:\n\n${topicList}`;
+        const topicList = analysis.topics.map(t => `• ${t.name}`).join('\n');
+        return `The main topics covered in this podcast are:\n\n${topicList}`;
       }
-      return "Based on the transcript, I can see various topics are discussed, but I need to analyze the content more deeply to identify specific themes.";
+      return "The information you're looking for is not mentioned in this podcast.";
     }
     
-    // Sentiment/tone requests
-    if (q.includes('sentiment') || q.includes('tone') || q.includes('mood')) {
-      if (analysis?.sentiment) {
-        return `The overall sentiment of this podcast is ${analysis.sentiment.overall} with a confidence score of ${Math.round(analysis.sentiment.score * 100)}%. The detected emotions include: ${analysis.sentiment.emotions.join(', ')}.`;
+    // Key points/insights requests
+    if (q.includes('key') || q.includes('important') || q.includes('main point') || q.includes('takeaway')) {
+      // Extract key sentences from transcript
+      const sentences = transcription.split(/[.!?]+/).filter(s => s.trim().length > 20);
+      const keyPoints = sentences.slice(0, 3).map((point, i) => `• ${point.trim()}`).join('\n');
+      
+      if (keyPoints) {
+        return `The key points discussed are:\n\n${keyPoints}`;
       }
-      return "I can analyze the sentiment, but I need more detailed analysis data to provide accurate emotional insights.";
+      return "The information you're looking for is not mentioned in this podcast.";
     }
     
-    // Key insights requests
-    if (q.includes('insight') || q.includes('key point') || q.includes('important') || q.includes('takeaway')) {
-      if (analysis?.keyInsights && analysis.keyInsights.length > 0) {
-        return `Here are the key insights from the podcast:\n\n${analysis.keyInsights.map((insight, i) => `${i + 1}. ${insight}`).join('\n')}`;
-      }
-      return "The key insights would require deeper analysis of the transcript content. I can provide a summary instead if that would be helpful.";
-    }
-    
-    // Speaker-related questions
-    if (q.includes('speaker') || q.includes('host') || q.includes('guest') || q.includes('who')) {
-      const speakerCount = analysis?.speakers || 1;
-      return `Based on the analysis, this podcast appears to have ${speakerCount} speaker${speakerCount > 1 ? 's' : ''}. For more specific speaker information, I would need the transcript to include speaker labels.`;
-    }
-    
-    // Duration questions
-    if (q.includes('long') || q.includes('duration') || q.includes('time')) {
-      const duration = analysis?.duration || 'unknown';
-      return `The podcast duration is approximately ${duration}.`;
-    }
-    
-    // Search for specific keywords in transcript
-    if (q.includes('mention') || q.includes('talk about') || q.includes('say about')) {
-      // Extract the search term
-      const searchTerms = q.split(/mention|talk about|say about/)[1]?.trim();
-      if (searchTerms && transcriptText.includes(searchTerms)) {
-        // Find sentences containing the search term
-        const sentences = transcription.split(/[.!?]+/);
-        const relevantSentences = sentences.filter(sentence => 
-          sentence.toLowerCase().includes(searchTerms)
-        ).slice(0, 2);
-        
-        if (relevantSentences.length > 0) {
-          return `Here's what was mentioned about "${searchTerms}":\n\n${relevantSentences.join('. ')}.`;
-        }
-      }
-      return `I couldn't find specific mentions of that topic in the current transcript.`;
-    }
-    
-    // General content search
+    // Specific content search
     const searchWords = q.split(' ').filter(word => word.length > 3);
     for (const word of searchWords) {
       if (transcriptText.includes(word)) {
+        // Find relevant sentences
         const sentences = transcription.split(/[.!?]+/);
-        const relevantSentence = sentences.find(sentence => 
+        const relevantSentences = sentences.filter(sentence => 
           sentence.toLowerCase().includes(word)
-        );
-        if (relevantSentence) {
-          return `I found this relevant information: "${relevantSentence.trim()}."`;
+        ).slice(0, 2);
+        
+        if (relevantSentences.length > 0) {
+          return `Based on the podcast content: ${relevantSentences.join('. ')}.`;
         }
       }
     }
     
-    // Default response when no specific match is found
-    return "The information you're looking for is not available in the current podcast transcript. Try asking about the main topics, summary, or use more specific keywords from the content.";
+    // Default response when no match is found
+    return "The information you're looking for is not mentioned in this podcast.";
   };
 
   const handleSendMessage = async () => {
@@ -135,7 +99,7 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
     setInputValue('');
     setIsLoading(true);
 
-    // Simulate AI processing
+    // Simulate processing
     setTimeout(() => {
       const botResponse: Message = {
         id: (Date.now() + 1).toString(),
@@ -161,13 +125,13 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageCircle className="h-5 w-5" />
-          Ask Questions About This Podcast
+          ✅ Q&A Mode - Ask About This Podcast
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           {/* Chat Messages */}
-          <div className="h-64 overflow-y-auto space-y-3 p-4 bg-gray-50 rounded-lg">
+          <div className="h-64 overflow-y-auto space-y-3 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -197,7 +161,7 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
                     className={`p-3 rounded-lg ${
                       message.type === 'user'
                         ? 'bg-blue-600 text-white'
-                        : 'bg-white text-gray-800 border'
+                        : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border'
                     }`}
                   >
                     <div className="text-sm whitespace-pre-wrap">
@@ -214,7 +178,7 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
                   <div className="w-8 h-8 rounded-full bg-gray-600 text-white flex items-center justify-center">
                     <Bot className="h-4 w-4" />
                   </div>
-                  <div className="bg-white text-gray-800 border p-3 rounded-lg">
+                  <div className="bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 border p-3 rounded-lg">
                     <div className="flex space-x-1">
                       <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
                       <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
@@ -232,7 +196,7 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Ask about topics, speakers, insights, or get a summary..."
+              placeholder="Ask about the main topics, key points, or specific content..."
               disabled={isLoading}
               className="flex-1"
             />
@@ -246,13 +210,13 @@ export const QAChat: React.FC<QAChatProps> = ({ transcription, analysis }) => {
 
           {/* Suggested Questions */}
           <div className="space-y-2">
-            <div className="text-sm font-medium text-gray-700">Suggested questions:</div>
+            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Try asking:</div>
             <div className="flex flex-wrap gap-2">
               {[
-                "Summarize the main discussion",
-                "What topics were covered?",
-                "What was the overall tone?",
-                "What are the key insights?"
+                "What are the main topics?",
+                "What are the key points?",
+                "Give me a summary",
+                "What was discussed?"
               ].map((suggestion, index) => (
                 <Button
                   key={index}

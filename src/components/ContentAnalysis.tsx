@@ -2,7 +2,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { TrendingUp, Clock, Users, Lightbulb } from 'lucide-react';
+import { TrendingUp, Clock, Users, Lightbulb, FileText, MessageSquare } from 'lucide-react';
 
 interface ContentAnalysisProps {
   analysis: {
@@ -21,17 +21,30 @@ interface ContentAnalysisProps {
     duration: string;
     speakers: number;
   };
+  transcription: string;
 }
 
-export const ContentAnalysis: React.FC<ContentAnalysisProps> = ({ analysis }) => {
-  const getSentimentColor = (sentiment: string) => {
-    switch (sentiment.toLowerCase()) {
-      case 'positive': return 'bg-green-100 text-green-800';
-      case 'negative': return 'bg-red-100 text-red-800';
-      case 'neutral': return 'bg-gray-100 text-gray-800';
-      default: return 'bg-blue-100 text-blue-800';
-    }
+export const ContentAnalysis: React.FC<ContentAnalysisProps> = ({ analysis, transcription }) => {
+  // Convert transcript to bullet points
+  const formatTranscriptToBullets = (text: string) => {
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 10);
+    return sentences.map(sentence => sentence.trim()).slice(0, 8); // Limit to 8 main points
   };
+
+  // Generate natural summary
+  const generateNaturalSummary = (text: string, analysisData: any) => {
+    const topics = analysisData.topics.map(t => t.name.toLowerCase()).join(', ');
+    const sentiment = analysisData.sentiment.overall.toLowerCase();
+    
+    if (topics) {
+      return `This podcast explores ${topics} with a ${sentiment} tone. The discussion covers various insights and perspectives on these topics, providing listeners with valuable information and different viewpoints.`;
+    }
+    
+    return `This podcast presents an engaging discussion with valuable insights and information for listeners. The conversation maintains a ${sentiment} tone throughout the episode.`;
+  };
+
+  const bulletPoints = formatTranscriptToBullets(transcription);
+  const naturalSummary = generateNaturalSummary(transcription, analysis);
 
   return (
     <div className="space-y-6">
@@ -78,91 +91,61 @@ export const ContentAnalysis: React.FC<ContentAnalysisProps> = ({ analysis }) =>
             <div className="flex items-center space-x-2">
               <Lightbulb className="h-4 w-4 text-yellow-600" />
               <div>
-                <div className="text-2xl font-bold">{analysis.keyInsights.length}</div>
-                <div className="text-xs text-gray-500">Insights</div>
+                <div className="text-2xl font-bold">{bulletPoints.length}</div>
+                <div className="text-xs text-gray-500">Key Points</div>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Topics */}
+      {/* Transcript in Bullet Points */}
       <Card>
         <CardHeader>
-          <CardTitle>Key Topics</CardTitle>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            🎧 Transcript (Bullet Points)
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
+          <div className="space-y-2">
+            {bulletPoints.map((point, index) => (
+              <div key={index} className="flex items-start gap-2">
+                <span className="text-blue-600 font-bold mt-1">•</span>
+                <span className="text-gray-700 dark:text-gray-300">{point}.</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Natural Summary */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageSquare className="h-5 w-5" />
+            🧠 Summary
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-gray-700 dark:text-gray-300 leading-relaxed">{naturalSummary}</p>
+        </CardContent>
+      </Card>
+
+      {/* Main Topics */}
+      <Card>
+        <CardHeader>
+          <CardTitle>📌 Main Topics Covered</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
             {analysis.topics.map((topic, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                <div>
-                  <div className="font-medium">{topic.name}</div>
-                  <div className="text-sm text-gray-500">@ {topic.timestamp}</div>
-                </div>
-                <Badge variant="secondary">
-                  {topic.confidence}% confidence
-                </Badge>
+              <div key={index} className="flex items-start gap-2">
+                <span className="text-green-600 font-bold mt-1">•</span>
+                <span className="text-gray-700 dark:text-gray-300 font-medium">{topic.name}</span>
               </div>
             ))}
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Sentiment Analysis */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Sentiment Analysis</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="text-sm font-medium">Overall Sentiment:</div>
-              <Badge className={getSentimentColor(analysis.sentiment.overall)}>
-                {analysis.sentiment.overall}
-              </Badge>
-              <div className="text-sm text-gray-500">
-                Score: {(analysis.sentiment.score * 100).toFixed(0)}%
-              </div>
-            </div>
-            
-            <div>
-              <div className="text-sm font-medium mb-2">Detected Emotions:</div>
-              <div className="flex flex-wrap gap-2">
-                {analysis.sentiment.emotions.map((emotion, index) => (
-                  <Badge key={index} variant="outline">
-                    {emotion}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle>AI Summary</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-700 leading-relaxed">{analysis.summary}</p>
-        </CardContent>
-      </Card>
-
-      {/* Key Insights */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Key Insights</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-2">
-            {analysis.keyInsights.map((insight, index) => (
-              <li key={index} className="flex items-start gap-3">
-                <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
-                <span className="text-gray-700">{insight}</span>
-              </li>
-            ))}
-          </ul>
         </CardContent>
       </Card>
     </div>
