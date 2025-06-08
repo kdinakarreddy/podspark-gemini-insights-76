@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { TrendingUp, Clock, Users, Lightbulb, FileText, MessageSquare } from 'lucide-react';
+import { SentimentAnalysis } from './SentimentAnalysis';
 
 interface ContentAnalysisProps {
   analysis: {
@@ -98,6 +99,9 @@ export const ContentAnalysis: React.FC<ContentAnalysisProps> = ({ analysis, tran
           </CardContent>
         </Card>
       </div>
+
+      {/* Sentiment Analysis Section */}
+      <SentimentAnalysis transcription={transcription} />
 
       {/* Transcript in Bullet Points */}
       <Card>
