@@ -28,7 +28,7 @@ const Index = () => {
       const reader = new FileReader();
       reader.onload = () => {
         if (reader.result) {
-          const base64 = (reader.result as string).split(',')[1]; // Remove data:audio/xxx;base64, prefix
+          const base64 = (reader.result as string).split(',')[1];
           resolve(base64);
         } else {
           reject(new Error('Failed to read file'));
@@ -79,12 +79,10 @@ const Index = () => {
   };
 
   const analyzeTranscription = (text: string) => {
-    // Simple analysis based on the actual transcription
     const words = text.split(' ');
     const wordCount = words.length;
-    const estimatedDuration = Math.ceil(wordCount / 150); // Rough estimate: 150 words per minute
+    const estimatedDuration = Math.ceil(wordCount / 150);
     
-    // Extract potential topics (simplified)
     const commonWords = ['ai', 'artificial intelligence', 'technology', 'education', 'learning', 'future', 'innovation'];
     const topics = commonWords.filter(word => 
       text.toLowerCase().includes(word)
@@ -94,7 +92,6 @@ const Index = () => {
       timestamp: `${Math.floor(Math.random() * estimatedDuration)}:${Math.floor(Math.random() * 60).toString().padStart(2, '0')}`
     }));
 
-    // Simple sentiment analysis
     const positiveWords = ['good', 'great', 'excellent', 'amazing', 'wonderful', 'fantastic'];
     const negativeWords = ['bad', 'terrible', 'awful', 'horrible', 'disappointing'];
     
@@ -131,7 +128,7 @@ const Index = () => {
         `${topics.length} key topics identified`
       ],
       duration: `${estimatedDuration}:00`,
-      speakers: text.includes(':') ? 2 : 1 // Simple speaker detection
+      speakers: text.includes(':') ? 2 : 1
     };
   };
 
@@ -178,28 +175,28 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen gradient-shift transition-all duration-300">
-      {/* Enhanced Header with Colorful Animations */}
-      <div className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm shadow-sm border-b border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 rainbow-border">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-all duration-500 ease-in-out">
+      {/* Modern Header with Glassmorphism */}
+      <div className="sticky top-0 z-50 backdrop-blur-xl bg-white/70 dark:bg-gray-900/70 border-b border-white/20 dark:border-gray-700/50 transition-all duration-400 ease-in-out">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-8 aurora-glow">
-            <div className="flex justify-between items-start">
-              <div className="text-center flex-1">
-                <h1 className="text-4xl font-bold gradient-text colorful-pulse">
-                  PodIntellect - AI Podcast Analysis
-                </h1>
-                <p className="mt-3 text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto transition-colors duration-300 float-animation">
-                  Upload your podcast audio and get instant transcription, structured analysis, and AI-powered Q&A
-                </p>
-                <div className="mt-2 flex items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-300">
-                  <div className="w-2 h-2 bg-green-500 rounded-full scale-bounce"></div>
-                  <span className="shimmer">Powered by Google Gemini Audio Understanding API</span>
+          <div className="py-6">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center space-x-4">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-violet-600 rounded-xl flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-105">
+                  <span className="text-white font-bold text-lg">P</span>
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-violet-600 bg-clip-text text-transparent">
+                    PodIntellect
+                  </h1>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">AI Podcast Analysis</p>
                 </div>
               </div>
-              <div className="ml-4 float-animation">
-                <ThemeToggle />
-              </div>
+              <ThemeToggle />
             </div>
+            <p className="mt-4 text-lg text-gray-700 dark:text-gray-300 max-w-2xl transition-colors duration-300">
+              Upload your podcast audio and get instant transcription, structured analysis, and AI-powered Q&A
+            </p>
           </div>
         </div>
       </div>
@@ -208,7 +205,7 @@ const Index = () => {
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
           {/* Left Column - Upload and Processing */}
           <div className="xl:col-span-1 space-y-6">
-            <div className="neon-glow rounded-xl p-1">
+            <div className="backdrop-blur-xl bg-white/60 dark:bg-gray-800/60 rounded-2xl p-1 shadow-xl border border-white/30 dark:border-gray-700/30 transition-all duration-400 ease-in-out hover:shadow-2xl hover:bg-white/70 dark:hover:bg-gray-800/70">
               <AudioUpload 
                 onFileUpload={handleFileUpload} 
                 onStartProcessing={startProcessing}
@@ -218,16 +215,19 @@ const Index = () => {
             </div>
             
             {isProcessing && (
-              <div className="colorful-pulse">
+              <div className="transition-all duration-400 ease-in-out transform">
                 <ProcessingStatus step={processingStep} />
               </div>
             )}
 
-            {/* File Info Card with Animation */}
+            {/* Modern File Info Card */}
             {audioFile && !isProcessing && (
-              <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-4 border border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 hover:neon-glow bounce-color">
-                <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-2 transition-colors duration-300">File Ready</h3>
-                <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1 transition-colors duration-300">
+              <div className="backdrop-blur-xl bg-white/60 dark:bg-gray-800/60 rounded-2xl p-6 border border-white/30 dark:border-gray-700/30 shadow-lg transition-all duration-400 ease-in-out hover:shadow-xl hover:bg-white/70 dark:hover:bg-gray-800/70">
+                <h3 className="font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                  File Ready
+                </h3>
+                <div className="text-sm text-gray-600 dark:text-gray-300 space-y-2">
                   <p><span className="font-medium">Name:</span> {audioFile.name}</p>
                   <p><span className="font-medium">Size:</span> {(audioFile.size / 1024 / 1024).toFixed(2)} MB</p>
                   <p><span className="font-medium">Type:</span> {audioFile.type}</p>
@@ -237,10 +237,10 @@ const Index = () => {
           </div>
 
           {/* Right Column - Results */}
-          <div className="xl:col-span-3 space-y-6">
+          <div className="xl:col-span-3 space-y-8">
             {transcription && (
               <>
-                <div className="aurora-glow rounded-xl p-1">
+                <div className="backdrop-blur-xl bg-white/60 dark:bg-gray-800/60 rounded-2xl p-1 shadow-xl border border-white/30 dark:border-gray-700/30 transition-all duration-400 ease-in-out">
                   <TranscriptionDisplay 
                     transcription={transcription}
                     fileName={audioFile?.name || ''}
@@ -248,7 +248,7 @@ const Index = () => {
                 </div>
                 
                 {analysis && (
-                  <div className="float-animation">
+                  <div className="transition-all duration-500 ease-in-out transform">
                     <ContentAnalysis analysis={analysis} transcription={transcription} />
                   </div>
                 )}
@@ -256,14 +256,14 @@ const Index = () => {
             )}
 
             {!transcription && !isProcessing && (
-              <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-12 text-center border border-gray-200/50 dark:border-gray-700/50 transition-all duration-300 hover:aurora-glow wiggle">
-                <div className="text-gray-400 dark:text-gray-500 mb-4 transition-colors duration-300 scale-bounce">
-                  <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="backdrop-blur-xl bg-white/40 dark:bg-gray-800/40 rounded-2xl p-16 text-center border border-white/30 dark:border-gray-700/30 transition-all duration-400 ease-in-out hover:bg-white/50 dark:hover:bg-gray-800/50">
+                <div className="text-gray-400 dark:text-gray-500 mb-6">
+                  <svg className="w-20 h-20 mx-auto opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
                   </svg>
                 </div>
-                <h3 className="text-lg font-medium text-gray-600 dark:text-gray-300 mb-2 transition-colors duration-300">Upload an audio file to get started</h3>
-                <p className="text-gray-500 dark:text-gray-400 transition-colors duration-300">Your transcription and analysis results will appear here</p>
+                <h3 className="text-xl font-medium text-gray-600 dark:text-gray-300 mb-3">Upload an audio file to get started</h3>
+                <p className="text-gray-500 dark:text-gray-400">Your transcription and analysis results will appear here</p>
               </div>
             )}
           </div>
@@ -271,7 +271,7 @@ const Index = () => {
 
         {/* Q&A Chat Section */}
         {transcription && (
-          <div className="mt-8 colorful-pulse">
+          <div className="mt-12 transition-all duration-500 ease-in-out transform">
             <QAChat 
               transcription={transcription}
               analysis={analysis}
