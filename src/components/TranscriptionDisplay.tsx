@@ -2,8 +2,9 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, Copy, Download } from 'lucide-react';
+import { FileText, Copy, Download, FileDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import jsPDF from 'jspdf';
 
 interface TranscriptionDisplayProps {
   transcription: string;
@@ -50,6 +51,59 @@ export const TranscriptionDisplay: React.FC<TranscriptionDisplayProps> = ({
     });
   };
 
+  const downloadPDF = () => {
+    try {
+      const pdf = new jsPDF();
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 20;
+      const lineHeight = 7;
+      const maxWidth = pageWidth - 2 * margin;
+      
+      // Add title
+      pdf.setFontSize(16);
+      pdf.setFont('helvetica', 'bold');
+      const title = `Transcript - ${fileName.replace(/\.[^/.]+$/, '')}`;
+      pdf.text(title, margin, margin + 10);
+      
+      // Add date
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'normal');
+      const date = new Date().toLocaleDateString();
+      pdf.text(`Generated on: ${date}`, margin, margin + 20);
+      
+      // Add transcript content
+      pdf.setFontSize(11);
+      const lines = pdf.splitTextToSize(transcription, maxWidth);
+      let currentY = margin + 35;
+      
+      lines.forEach((line: string) => {
+        if (currentY > pageHeight - margin) {
+          pdf.addPage();
+          currentY = margin;
+        }
+        pdf.text(line, margin, currentY);
+        currentY += lineHeight;
+      });
+      
+      // Save the PDF
+      const pdfFileName = `${fileName.replace(/\.[^/.]+$/, '')}_transcript.pdf`;
+      pdf.save(pdfFileName);
+      
+      toast({
+        title: "PDF downloaded",
+        description: "Transcript has been saved as PDF successfully.",
+      });
+    } catch (error) {
+      console.error('Failed to generate PDF:', error);
+      toast({
+        title: "PDF generation failed",
+        description: "Unable to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <Card className="w-full bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.01] aurora-glow">
       <CardHeader>
@@ -75,7 +129,16 @@ export const TranscriptionDisplay: React.FC<TranscriptionDisplayProps> = ({
               className="transition-all duration-300 hover:scale-105 hover:neon-glow"
             >
               <Download className="h-4 w-4 mr-1 float-animation" />
-              Download
+              TXT
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={downloadPDF}
+              className="transition-all duration-300 hover:scale-105 hover:neon-glow"
+            >
+              <FileDown className="h-4 w-4 mr-1 float-animation" />
+              PDF
             </Button>
           </div>
         </div>
